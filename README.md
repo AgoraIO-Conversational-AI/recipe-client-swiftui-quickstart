@@ -20,7 +20,8 @@ non-web client path on iOS.
   secrets are your Agora `AGORA_APP_ID` / `AGORA_APP_CERTIFICATE`. The app holds
   no provider key and no App Certificate (the server mints RTC/RTM tokens).
 - **Transcript** is rendered via the official toolkit in **`.text`** mode
-  (sentence-at-once), upserted by `turnId`.
+  (sentence-at-once). A turn has a separate **user** row and **agent** row (same
+  `turnId`, different speaker), so rows are keyed by `(turnId, type)`.
 
 ## Layout
 
@@ -64,7 +65,7 @@ transcript fills in live.
 
 ## Toolchain
 
-- Xcode 16+ / iOS 17+ deployment target / Swift 5.
+- Xcode 16+ / iOS 17+ deployment target / Swift 6.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) —
   the `.xcodeproj` is generated and git-ignored; `project.yml` is the source of
   truth.
@@ -87,8 +88,11 @@ remote package dependency.
 
 - iOS: `xcodegen generate` + `xcodebuild build test` (XCTest for `BackendApi`
   against a stubbed `URLProtocol`). The Agora SDKs + toolkit are exercised at
-  build time.
+  build time. CI picks whatever iPhone simulator the runner's Xcode ships.
 - Server: `pytest -q`.
+- **Docker:** the `server/` ships as a backend-only image — `docker build .` then
+  the container serves `:8000`; `.github/workflows/docker.yml` builds it and
+  smoke-tests `/get_config` key-less.
 - See `.github/workflows/ci.yml`.
 
 ## Attribution
