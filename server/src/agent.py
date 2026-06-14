@@ -35,7 +35,7 @@ class Agent:
         self.app_certificate = os.getenv("AGORA_APP_CERTIFICATE")
         self.greeting = os.getenv(
             "AGENT_GREETING",
-            "Hi! Tap connect and start talking to me.",
+            "Hi there! How can I help you today?",
         )
 
         # OpenAI is Agora-managed (keyless). OPENAI_API_KEY is optional.

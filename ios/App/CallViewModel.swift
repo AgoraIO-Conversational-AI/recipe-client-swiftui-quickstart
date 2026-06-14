@@ -79,13 +79,21 @@ final class CallViewModel {
         return false
     }
 
-    /// Replace the matching turn (same `turnId`) or append, then keep ordered.
+    /// Upsert a transcript row. A user utterance and the agent's reply share a
+    /// `turnId` but differ by `type`, so they are distinct rows — key on both,
+    /// otherwise the agent reply overwrites the user's line. Order by turn, then
+    /// user before agent within a turn.
     private func upsert(_ transcript: Transcript) {
-        if let index = turns.firstIndex(where: { $0.turnId == transcript.turnId }) {
+        if let index = turns.firstIndex(where: {
+            $0.turnId == transcript.turnId && $0.type == transcript.type
+        }) {
             turns[index] = transcript
         } else {
             turns.append(transcript)
         }
-        turns.sort { $0.turnId < $1.turnId }
+        turns.sort {
+            if $0.turnId != $1.turnId { return $0.turnId < $1.turnId }
+            return ($0.type == .user ? 0 : 1) < ($1.type == .user ? 0 : 1)
+        }
     }
 }
