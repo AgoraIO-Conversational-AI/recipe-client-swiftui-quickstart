@@ -1,0 +1,40 @@
+name: App
+options:
+  bundleIdPrefix: io.agora.recipe
+  deploymentTarget: { iOS: "16.0" }
+packages:
+  AgoraRtc:
+    url: https://github.com/AgoraIO/AgoraRtcEngine_iOS
+    # Pinned to 4.5.1 (the version the official ConversationalAIAPI demo ships
+    # against). 4.5.1's transitive `aosl` (via AgoraInfra) de-dupes cleanly
+    # against the RTM 2.2.8 `aosl` provided by the local AgoraRtm package.
+    exactVersion: 4.5.1
+  # Local wrapper for Agora Signaling 2.0 (AgoraRtmClientKit). See
+  # Packages/AgoraRtm/Package.swift for why the upstream AgoraRtm_Apple SPM
+  # package cannot be used directly (stale aosl checksum + aosl name clash).
+  AgoraRtm:
+    path: Packages/AgoraRtm
+targets:
+  App:
+    type: application
+    platform: iOS
+    sources: [App]
+    info:
+      path: App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        NSMicrophoneUsageDescription: "Talk to the AI agent."
+        AGENT_BACKEND_URL: http://localhost:8000
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            localhost: { NSExceptionAllowsInsecureHTTPLoads: true }
+    dependencies:
+      - package: AgoraRtc
+        product: RtcBasic
+      - package: AgoraRtm
+        product: AgoraRtm
+  AppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies: [{ target: App }]
