@@ -1,7 +1,9 @@
 name: App
 options:
   bundleIdPrefix: io.agora.recipe
-  deploymentTarget: { iOS: "16.0" }
+  # iOS 17 for the Observation framework (@Observable / @Bindable) and
+  # AVAudioApplication.requestRecordPermission used by the SwiftUI client.
+  deploymentTarget: { iOS: "17.0" }
 packages:
   AgoraRtc:
     url: https://github.com/AgoraIO/AgoraRtcEngine_iOS
