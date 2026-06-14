@@ -1,0 +1,11 @@
+.dart_tool/
+*.db
+.env.local
+ios/*.xcodeproj/
+ios/.build/
+DerivedData/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.build/
