@@ -34,16 +34,16 @@ struct CallView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
-                    ForEach(vm.turns, id: \.turnId) { turn in
+                    ForEach(vm.turns, id: \.rowID) { turn in
                         TranscriptRow(turn: turn)
-                            .id(turn.turnId)
+                            .id(turn.rowID)
                     }
                 }
                 .padding(.horizontal)
             }
             .onChange(of: vm.turns.count) { _, _ in
                 if let last = vm.turns.last {
-                    withAnimation { proxy.scrollTo(last.turnId, anchor: .bottom) }
+                    withAnimation { proxy.scrollTo(last.rowID, anchor: .bottom) }
                 }
             }
         }
@@ -110,4 +110,10 @@ private struct TranscriptRow: View {
         }
         .frame(maxWidth: .infinity, alignment: isAgent ? .leading : .trailing)
     }
+}
+
+extension Transcript {
+    /// Stable per-row identity: within one turn the user and agent are separate
+    /// rows (same `turnId`, different `type`), so identify by both.
+    var rowID: String { "\(turnId)-\(type.rawValue)" }
 }
