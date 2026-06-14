@@ -47,7 +47,14 @@ final class AgoraSession: NSObject, ConversationalAIAPIEventHandler {
         self.api = api
         api.loadAudioSettings()
 
-        rtc.joinChannel(byToken: c.token, channelId: c.channelName, info: nil, uid: UInt(c.uid) ?? 0) { _, _, _ in }
+        // Publish the mic (so the agent hears the user) and subscribe to the
+        // agent's audio. Without media options the legacy join publishes nothing,
+        // so the agent receives silence and stays idle.
+        let options = AgoraRtcChannelMediaOptions()
+        options.clientRoleType = .broadcaster
+        options.publishMicrophoneTrack = true
+        options.autoSubscribeAudio = true
+        rtc.joinChannel(byToken: c.token, channelId: c.channelName, uid: UInt(c.uid) ?? 0, mediaOptions: options)
 
         // 4. Subscribe to RTM messages BEFORE the agent is started so no
         //    transcript turns are missed.
