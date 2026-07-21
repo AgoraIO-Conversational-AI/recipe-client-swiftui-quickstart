@@ -28,10 +28,8 @@ non-web client path on iOS.
 | Path | What |
 |---|---|
 | `server/` | keyless FastAPI backend (`GET /get_config`, `POST /startAgent`, `POST /stopAgent`) |
-| `ios/project.yml` | XcodeGen spec (app target, SPM deps, Info.plist, vendored toolkit) |
+| `ios/project.yml` | XcodeGen spec (app target, SPM dependencies, Info.plist) |
 | `ios/App/` | `BackendApi`, `AgoraSession`, `CallViewModel`, SwiftUI views |
-| `ios/App/Vendor/ConversationalAIAPI/` | the vendored official toolkit (MIT) |
-| `ios/Packages/AgoraRtm/` | local SPM wrapper for Agora Signaling 2.0 (see note below) |
 | `ios/Tests/` | XCTest for `BackendApi` |
 
 ## Run it
@@ -69,20 +67,20 @@ transcript fills in live.
 - [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`) —
   the `.xcodeproj` is generated and git-ignored; `project.yml` is the source of
   truth.
-- Agora SDKs via SPM: RTC `AgoraRtcEngine_iOS` (`RtcBasic`, `import AgoraRtcKit`)
-  and Signaling 2.0 (`import AgoraRtmKit`, `AgoraRtmClientKit`).
+- Agora Agent Client Toolkit via SwiftPM, using the
+  [`Package.swift` manifest at exact tag `2.9.0`](https://github.com/AgoraIO/agent-client-toolkit-swift/blob/2.9.0/Package.swift).
+- Toolkit `2.9.0` transitively pins RTC `AgoraRtcEngine_iOS` `4.5.1`
+  (`RtcBasic`, `import AgoraRtcKit`) and Signaling `AgoraRTM_iOS` `2.2.8`
+  (`AgoraRTM`, `import AgoraRtmKit`; client type `AgoraRtmClientKit`).
+- App code also imports `AgoraAgentClientToolkit`. Only the former direct RTC
+  package declaration and local RTM wrapper were removed; the RTC and RTM SDKs
+  remain transitive dependencies of the toolkit.
 
-### Note on the RTM dependency
+### Agent Client Toolkit dependency
 
-`ios/Packages/AgoraRtm` is a small **local** SPM package that vendors the
-official Agora Signaling 2.0 `AgoraRtmKit` xcframework straight from Agora's CDN.
-It exists because the public `AgoraRtm_Apple` SPM package declares an `aosl`
-binary target that collides by name with the `aosl` that the RTC SDK already
-pulls in transitively (xcodebuild rejects two packages declaring the same binary
-target). The wrapper ships only `AgoraRtmKit` and lets RTC's `aosl` satisfy the
-shared dependency. See `ios/Packages/AgoraRtm/Package.swift` for the full
-rationale. If a future RTM release fixes this upstream, swap it for a normal
-remote package dependency.
+`ios/project.yml` is the dependency source of truth. XcodeGen resolves the
+`AgoraAgentClientToolkit` product at `2.9.0`, replacing the previously vendored
+`ConversationalAIAPI` source files and local RTM package wrapper.
 
 ## Tests / CI
 
@@ -97,7 +95,4 @@ remote package dependency.
 
 ## Attribution
 
-`ios/App/Vendor/ConversationalAIAPI/` is vendored **verbatim** from
-[`AgoraIO-Community/Conversational-AI-Demo`](https://github.com/AgoraIO-Community/Conversational-AI-Demo)
-under the **MIT** license. Its `LICENSE` is kept alongside the source and
-attributed in `NOTICE`.
+The app depends on the published `AgoraAgentClientToolkit` SwiftPM product at tag `2.9.0`.

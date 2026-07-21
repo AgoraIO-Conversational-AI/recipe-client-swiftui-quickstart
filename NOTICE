@@ -1,2 +1,4 @@
-ios/App/Vendor/ConversationalAIAPI is vendored from
-https://github.com/AgoraIO-Community/Conversational-AI-Demo (MIT, Agora Community).
+This app depends on Agora Agent Client Toolkit for Swift 2.9.0.
+
+SwiftPM package manifest (tag 2.9.0):
+https://github.com/AgoraIO/agent-client-toolkit-swift/blob/2.9.0/Package.swift
