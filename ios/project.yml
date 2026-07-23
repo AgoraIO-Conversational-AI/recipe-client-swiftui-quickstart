@@ -5,17 +5,9 @@ options:
   # AVAudioApplication.requestRecordPermission used by the SwiftUI client.
   deploymentTarget: { iOS: "17.0" }
 packages:
-  AgoraRtc:
-    url: https://github.com/AgoraIO/AgoraRtcEngine_iOS
-    # Pinned to 4.5.1 (the version the official ConversationalAIAPI demo ships
-    # against). 4.5.1's transitive `aosl` (via AgoraInfra) de-dupes cleanly
-    # against the RTM 2.2.8 `aosl` provided by the local AgoraRtm package.
-    exactVersion: 4.5.1
-  # Local wrapper for Agora Signaling 2.0 (AgoraRtmClientKit). See
-  # Packages/AgoraRtm/Package.swift for why the upstream AgoraRtm_Apple SPM
-  # package cannot be used directly (stale aosl checksum + aosl name clash).
-  AgoraRtm:
-    path: Packages/AgoraRtm
+  AgoraAgentClientToolkit:
+    url: https://github.com/AgoraIO/agent-client-toolkit-swift.git
+    exactVersion: 2.9.0
 targets:
   App:
     type: application
@@ -31,10 +23,8 @@ targets:
           NSExceptionDomains:
             localhost: { NSExceptionAllowsInsecureHTTPLoads: true }
     dependencies:
-      - package: AgoraRtc
-        product: RtcBasic
-      - package: AgoraRtm
-        product: AgoraRtm
+      - package: AgoraAgentClientToolkit
+        product: AgoraAgentClientToolkit
   AppTests:
     type: bundle.unit-test
     platform: iOS

@@ -1,7 +1,8 @@
 import AgoraRtcKit
 import AgoraRtmKit
+import AgoraAgentClientToolkit
 
-/// Owns the Agora RTC + RTM engines and the vendored `ConversationalAIAPIImpl`,
+/// Owns the Agora RTC + RTM engines and `ConversationalAIAPIImpl`,
 /// and conforms to `ConversationalAIAPIEventHandler` to surface transcript and
 /// agent-state updates to the caller.
 ///
