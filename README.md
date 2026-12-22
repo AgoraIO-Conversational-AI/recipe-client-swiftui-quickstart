@@ -5,6 +5,8 @@ It talks to a bundled **keyless Python backend** and renders the **live
 transcript** using Agora's official `ConversationalAIAPI` toolkit — proving the
 non-web client path on iOS.
 
+> Looking for the V2 engine version? See the `v2` branch.
+
 ```
 ┌─────────────────────────┐        ┌──────────────────────────┐
 │  ios/ (SwiftUI app)     │  HTTP  │  server/ (FastAPI)       │
