@@ -7,12 +7,15 @@ the native iOS (SwiftUI) client quickstart. The iOS app reaches it directly at
 ## What this service does
 
 Starts a simple conversational AI agent using only Agora-managed vendors — **zero-key** —
-and enables RTM so the iOS client's `ConversationalAIAPI` toolkit can render the
-live transcript:
+through the V3 Platform API (`agora-agents==3.0.0b1`). No RTM or event flags are
+needed: on V3 the RTM data channel, metrics and error messages are always on for
+RTC sessions, so the iOS client's `ConversationalAIAPI` toolkit still gets over RTM:
 
-- `data_channel = "rtm"` — routes transcript/state/metrics over RTM
-- `advanced_features = {"enable_rtm": True}` — required for the iOS toolkit
-- `enable_metrics = True` / `enable_error_message = True` — stage metrics + errors
+- transcript and agent state updates
+- per-stage metrics and agent errors
+
+Each session has one remote UID (the app user), `idle_timeout=30`,
+`max_duration=3600`, and the default audio scenario (native mobile client).
 
 **Pipeline:** `DeepgramSTT(nova-3, en)` → `OpenAI` (Agora-managed, keyless) → `MiniMaxTTS`
 
@@ -48,3 +51,9 @@ Optional:
 - `GET /get_config` — token + channel/UID config
 - `POST /startAgent` — start an agent session
 - `POST /stopAgent` — stop an agent session
+
+`/get_config` returns a one-hour RTC + RTM client token (it cannot call the
+Conversational AI REST API). `/get_config` and `/startAgent` return `400` for a
+channel name over 64 UTF-8 bytes or a UID above 2147483647 (V3 limits).
+`/startAgent` still accepts a legacy `parameters.output_audio_codec` field and
+ignores it.
